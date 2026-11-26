@@ -1,115 +1,314 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Campus Helpdesk | AWS ShipIt</title>
-  <style>
-    :root { --primary: #232f3e; --accent: #ff9900; --bg: #f4f6f8; --card: #ffffff; }
-    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; color: #222; }
-    header { background: var(--primary); color: #fff; padding: 18px 20px; text-align: center; border-bottom: 4px solid var(--accent); }
-    header h1 { margin: 0; font-size: 1.5rem; }
-    header p { margin: 5px 0 0; font-size: 0.85rem; color: #ddd; }
-    .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
-    .card { background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 8px; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
-    button { background: var(--accent); color: #111; font-weight: bold; border: none; padding: 12px 18px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; }
-    button:hover { background: #e68a00; }
-    .ticket { border-left: 5px solid var(--accent); background: #fafafa; padding: 12px 15px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .ticket-info h4 { margin: 0 0 4px; font-size: 1rem; }
-    .ticket-info p { margin: 0; font-size: 0.85rem; color: #555; }
-    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
-    .open { background: #ffe5e5; color: #c00; }
-    .resolved { background: #e2f7e1; color: #1b7a17; }
-    .resolve-btn { width: auto; padding: 6px 10px; font-size: 0.8rem; background: var(--primary); color: #fff; margin-left: 10px; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusRoute — Live Bus & Ride Radar</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --brand: #0f766e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 2px solid var(--ink);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; }
+    .logo span { color: var(--brand); }
+    .aws-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      background: #fef08a;
+    }
+
+    .wrap { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+
+    .hero-note {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .hero-note h2 { font-size: 1.1rem; margin-bottom: 4px; }
+    .hero-note p { font-size: 0.88rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .panel h3 { font-size: 1rem; margin-bottom: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fafafa;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--ink); background: #fff; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .feed-item {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .route-title { font-weight: 800; font-size: 1rem; }
+    .meta { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .seats-ok { background: var(--green-bg); color: var(--green); }
+    .seats-low { background: var(--amber-bg); color: var(--amber); }
+    .seats-full { background: var(--red-bg); color: var(--red); }
+
+    .ping-btn {
+      margin-top: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f4f4f5;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <h1>🎓 Smart Campus Helpdesk & Lost-Found</h1>
-  <p>Powered by AWS Free Tier | Solving Daily Campus Issues</p>
-</header>
+<nav>
+  <div class="logo">Campus<span>Route</span> // Radar</div>
+  <div class="aws-tag">AWS AMPLIFY LIVE</div>
+</nav>
 
-<div class="container">
-  <div class="card">
-    <h2>Raise a Campus Issue / Post Lost & Found</h2>
-    <div class="form-group">
-      <label>Category</label>
-      <select id="category">
-        <option value="Hostel & Mess">Hostel & Mess</option>
-        <option value="Library & Labs">Library & Labs</option>
-        <option value="College Bus / Transport">College Bus / Transport</option>
-        <option value="Lost & Found">Lost & Found</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Title (e.g., Wi-Fi down in Block B / Lost ID Card)</label>
-      <input type="text" id="title" placeholder="Enter short title..." />
-    </div>
-    <div class="form-group">
-      <label>Details & Location</label>
-      <textarea id="details" rows="2" placeholder="Describe the issue or item details..."></textarea>
-    </div>
-    <button onclick="addTicket()">Submit Report</button>
-  </div>
+<div class="wrap">
+  <div class="hero-note">
+    <h2>Real-Time College Bus Crowd & Student Ride Pool</h2>
+    <p>Built by students commuting 3+ hrs daily — check live bus seat availability or offer a spare bike/car seat before leaving home.</p>
+  </div>
 
-  <div class="card">
-    <h2>Live Campus Feed</h2>
-    <div id="ticketList"></div>
-  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bus', this)">🚌 Live Bus Crowd</button>
+    <button class="tab-btn" onclick="switchTab('pool', this)">🏍️ Student Ride-Share</button>
+  </div>
+
+  <!-- BUS PANEL -->
+  <div id="busSection">
+    <div class="panel">
+      <h3>Report Current Bus Status (Live Crowd Check)</h3>
+      <div class="grid-2">
+        <div>
+          <label>Bus Number & Route</label>
+          <input type="text" id="busRoute" placeholder="e.g., Bus #04 — Manawar to Campus" />
+        </div>
+        <div>
+          <label>Current Stop / Checkpoint</label>
+          <input type="text" id="busStop" placeholder="e.g., Crossed Dhamnod Bypass (8:15 AM)" />
+        </div>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Seat Availability</label>
+        <select id="busStatus">
+          <option value="ok">Seats Available (10+ empty)</option>
+          <option value="low">Filling Fast (Standing room only)</option>
+          <option value="full">Completely Packed (Wait for next)</option>
+        </select>
+      </div>
+      <button class="primary-btn" onclick="addBusUpdate()">Broadcast Live Update</button>
+    </div>
+
+    <div id="busFeed"></div>
+  </div>
+
+  <!-- RIDE POOL PANEL -->
+  <div id="poolSection" style="display:none;">
+    <div class="panel">
+      <h3>Offer a Spare Bike / Car Seat to Campus</h3>
+      <div class="grid-2">
+        <div>
+          <label>Your Route & Departure Time</label>
+          <input type="text" id="poolRoute" placeholder="e.g., Kasrawad Naka -> JIT Gate (8:30 AM)" />
+        </div>
+        <div>
+          <label>Student Name & Contact / Dept</label>
+          <input type="text" id="poolUser" placeholder="e.g., Kunal (3rd Sem AI/ML) - Helmet extra" />
+        </div>
+      </div>
+      <button class="primary-btn" onclick="addPoolOffer()">Post Ride Offer</button>
+    </div>
+
+    <div id="poolFeed"></div>
+  </div>
 </div>
 
 <script>
-  const defaultTickets = [
-    { id: 1, category: "Library & Labs", title: "Lab 3 System #14 Compiler Issue", details: "C++ compiler not configured properly.", status: "Open" },
-    { id: 2, category: "Lost & Found", title: "Found Blue Water Bottle", details: "Found near Canteen gate at 1:30 PM.", status: "Resolved" }
-  ];
+  let busData = JSON.parse(localStorage.getItem("campusBusData")) || [
+    { route: "Bus #02 — Manawar - Khalghat - Campus", stop: "Left Khalghat Toll at 8:05 AM • Driver: Ramesh Ji", status: "ok", votes: 6 },
+    { route: "Bus #07 — Dhamnod - Maheshwar Road", stop: "Near Gujri Chowk at 8:20 AM", status: "low", votes: 11 },
+    { route: "Bus #01 — Khargone Express", stop: "Full at Main Stand, take Bus #03 instead", status: "full", votes: 9 }
+  ];
 
-  let tickets = JSON.parse(localStorage.getItem("campusTickets")) || defaultTickets;
+  let poolData = JSON.parse(localStorage.getItem("campusPoolData")) || [
+    { route: "Manawar Bus Stand -> College Main Gate (7:45 AM)", user: "Aarav (CSE 3rd Sem) • 1 Bike Seat Free", claimed: false },
+    { route: "Kasrawad -> Borawan Campus (8:40 AM)", user: "Devansh (AI/ML) • Car Pool (2 Seats)", claimed: false }
+  ];
 
-  function renderTickets() {
-    const list = document.getElementById("ticketList");
-    list.innerHTML = "";
-    tickets.forEach((t, index) => {
-      list.innerHTML += `
-        <div class="ticket">
-          <div class="ticket-info">
-            <h4>[${t.category}] ${t.title}</h4>
-            <p>${t.details}</p>
-          </div>
-          <div>
-            <span class="badge ${t.status === 'Open' ? 'open' : 'resolved'}">${t.status}</span>
-            ${t.status === 'Open' ? `<button class="resolve-btn" onclick="markResolved(${index})">Mark Resolved</button>` : ''}
-          </div>
-        </div>
-      `;
-    });
-  }
+  function switchTab(type, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("busSection").style.display = type === "bus" ? "block" : "none";
+    document.getElementById("poolSection").style.display = type === "pool" ? "block" : "none";
+  }
 
-  function addTicket() {
-    const category = document.getElementById("category").value;
-    const title = document.getElementById("title").value.trim();
-    const details = document.getElementById("details").value.trim();
-    if (!title || !details) return alert("Please fill all fields!");
-    tickets.unshift({ id: Date.now(), category, title, details, status: "Open" });
-    localStorage.setItem("campusTickets", JSON.stringify(tickets));
-    document.getElementById("title").value = "";
-    document.getElementById("details").value = "";
-    renderTickets();
-  }
+  function renderAll() {
+    const bFeed = document.getElementById("busFeed");
+    bFeed.innerHTML = "";
+    busData.forEach((b, i) => {
+      const badgeClass = b.status === "ok" ? "seats-ok" : (b.status === "low" ? "seats-low" : "seats-full");
+      const badgeText = b.status === "ok" ? "Seats Available" : (b.status === "low" ? "Filling Fast" : "Bus Full");
+      bFeed.innerHTML += `
+        <div class="feed-item">
+          <div>
+            <div class="route-title">${b.route}</div>
+            <div class="meta">📍 ${b.stop}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="pill ${badgeClass}">${badgeText}</span><br/>
+            <button class="ping-btn" onclick="verifyBus(${i})">✔ Verified (${b.votes})</button>
+          </div>
+        </div>`;
+    });
 
-  function markResolved(index) {
-    tickets[index].status = "Resolved";
-    localStorage.setItem("campusTickets", JSON.stringify(tickets));
-    renderTickets();
-  }
+    const pFeed = document.getElementById("poolFeed");
+    pFeed.innerHTML = "";
+    poolData.forEach((p, i) => {
+      pFeed.innerHTML += `
+        <div class="feed-item">
+          <div>
+            <div class="route-title">${p.route}</div>
+            <div class="meta">👤 ${p.user}</div>
+          </div>
+          <div>
+            <button class="ping-btn" style="background:${p.claimed ? '#dcfce7' : '#fef08a'}" onclick="claimSeat(${i})">
+              ${p.claimed ? 'Seat Reserved ✔' : 'Request Seat'}
+            </button>
+          </div>
+        </div>`;
+    });
+  }
 
-  renderTickets();
+  function addBusUpdate() {
+    const route = document.getElementById("busRoute").value.trim();
+    const stop = document.getElementById("busStop").value.trim();
+    const status = document.getElementById("busStatus").value;
+    if (!route || !stop) return alert("Please enter bus route and checkpoint!");
+    busData.unshift({ route, stop, status, votes: 1 });
+    localStorage.setItem("campusBusData", JSON.stringify(busData));
+    document.getElementById("busRoute").value = "";
+    document.getElementById("busStop").value = "";
+    renderAll();
+  }
+
+  function verifyBus(i) {
+    busData[i].votes += 1;
+    localStorage.setItem("campusBusData", JSON.stringify(busData));
+    renderAll();
+  }
+
+  function addPoolOffer() {
+    const route = document.getElementById("poolRoute").value.trim();
+    const user = document.getElementById("poolUser").value.trim();
+    if (!route || !user) return alert("Please enter route and your details!");
+    poolData.unshift({ route, user, claimed: false });
+    localStorage.setItem("campusPoolData", JSON.stringify(poolData));
+    document.getElementById("poolRoute").value = "";
+    document.getElementById("poolUser").value = "";
+    renderAll();
+  }
+
+  function claimSeat(i) {
+    poolData[i].claimed = !poolData[i].claimed;
+    localStorage.setItem("campusPoolData", JSON.stringify(poolData));
+    renderAll();
+  }
+
+  renderAll();
 </script>
 </body>
 </html>
