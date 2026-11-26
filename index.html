@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Helpdesk | AWS ShipIt</title>
+  <style>
+    :root { --primary: #232f3e; --accent: #ff9900; --bg: #f4f6f8; --card: #ffffff; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; color: #222; }
+    header { background: var(--primary); color: #fff; padding: 18px 20px; text-align: center; border-bottom: 4px solid var(--accent); }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 5px 0 0; font-size: 0.85rem; color: #ddd; }
+    .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+    .card { background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 8px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+    button { background: var(--accent); color: #111; font-weight: bold; border: none; padding: 12px 18px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; }
+    button:hover { background: #e68a00; }
+    .ticket { border-left: 5px solid var(--accent); background: #fafafa; padding: 12px 15px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .ticket-info h4 { margin: 0 0 4px; font-size: 1rem; }
+    .ticket-info p { margin: 0; font-size: 0.85rem; color: #555; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+    .open { background: #ffe5e5; color: #c00; }
+    .resolved { background: #e2f7e1; color: #1b7a17; }
+    .resolve-btn { width: auto; padding: 6px 10px; font-size: 0.8rem; background: var(--primary); color: #fff; margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 Smart Campus Helpdesk & Lost-Found</h1>
+  <p>Powered by AWS Free Tier | Solving Daily Campus Issues</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Raise a Campus Issue / Post Lost & Found</h2>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="category">
+        <option value="Hostel & Mess">Hostel & Mess</option>
+        <option value="Library & Labs">Library & Labs</option>
+        <option value="College Bus / Transport">College Bus / Transport</option>
+        <option value="Lost & Found">Lost & Found</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Title (e.g., Wi-Fi down in Block B / Lost ID Card)</label>
+      <input type="text" id="title" placeholder="Enter short title..." />
+    </div>
+    <div class="form-group">
+      <label>Details & Location</label>
+      <textarea id="details" rows="2" placeholder="Describe the issue or item details..."></textarea>
+    </div>
+    <button onclick="addTicket()">Submit Report</button>
+  </div>
+
+  <div class="card">
+    <h2>Live Campus Feed</h2>
+    <div id="ticketList"></div>
+  </div>
+</div>
+
+<script>
+  const defaultTickets = [
+    { id: 1, category: "Library & Labs", title: "Lab 3 System #14 Compiler Issue", details: "C++ compiler not configured properly.", status: "Open" },
+    { id: 2, category: "Lost & Found", title: "Found Blue Water Bottle", details: "Found near Canteen gate at 1:30 PM.", status: "Resolved" }
+  ];
+
+  let tickets = JSON.parse(localStorage.getItem("campusTickets")) || defaultTickets;
+
+  function renderTickets() {
+    const list = document.getElementById("ticketList");
+    list.innerHTML = "";
+    tickets.forEach((t, index) => {
+      list.innerHTML += `
+        <div class="ticket">
+          <div class="ticket-info">
+            <h4>[${t.category}] ${t.title}</h4>
+            <p>${t.details}</p>
+          </div>
+          <div>
+            <span class="badge ${t.status === 'Open' ? 'open' : 'resolved'}">${t.status}</span>
+            ${t.status === 'Open' ? `<button class="resolve-btn" onclick="markResolved(${index})">Mark Resolved</button>` : ''}
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function addTicket() {
+    const category = document.getElementById("category").value;
+    const title = document.getElementById("title").value.trim();
+    const details = document.getElementById("details").value.trim();
+    if (!title || !details) return alert("Please fill all fields!");
+    tickets.unshift({ id: Date.now(), category, title, details, status: "Open" });
+    localStorage.setItem("campusTickets", JSON.stringify(tickets));
+    document.getElementById("title").value = "";
+    document.getElementById("details").value = "";
+    renderTickets();
+  }
+
+  function markResolved(index) {
+    tickets[index].status = "Resolved";
+    localStorage.setItem("campusTickets", JSON.stringify(tickets));
+    renderTickets();
+  }
+
+  renderTickets();
+</script>
+</body>
+</html>
